@@ -381,6 +381,23 @@ header {
   background-color: #ffffff;
 }
 
+.got__share-link {
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 0.35rem;
+  padding: 0.3rem 0.85rem;
+  font-family: "Tangerine", cursive;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+.got__share-link:hover {
+  border-color: white;
+  color: white;
+}
+
 .got__share-twitter {
   color: #1da1f2;
   text-decoration: none;

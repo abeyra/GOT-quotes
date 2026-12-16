@@ -11,12 +11,14 @@ export default function QuoteCard({
   canGoNext,
   twitterUrl,
   copyLabel,
+  linkCopyLabel,
   onGetNewQuote,
   onPrev,
   onNext,
   onToggleFavorite,
   onToggleShare,
   onCopyToClipboard,
+  onCopyLink,
 }) {
   const houseName = quote?.character?.house?.name ?? '';
 
@@ -56,7 +58,9 @@ export default function QuoteCard({
         shareOpen={shareOpen}
         twitterUrl={twitterUrl}
         copyLabel={copyLabel}
+        linkCopyLabel={linkCopyLabel}
         onCopy={onCopyToClipboard}
+        onCopyLink={onCopyLink}
       />
 
       <button className="got__button" onClick={onGetNewQuote}>

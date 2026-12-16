@@ -8,6 +8,7 @@ function buildQuote(q) {
   const house = houseSlug ? rawData.houses[houseSlug] : null;
   return {
     sentence: q.sentence,
+    season: q.season ?? null,
     character: {
       name: char.name,
       slug: q.character,
@@ -16,7 +17,6 @@ function buildQuote(q) {
   };
 }
 
-// Returns all quotes from characters belonging to the given house.
 function getHousePool(houseSlug) {
   const memberSlugs = new Set(
     Object.entries(rawData.characters)
@@ -26,7 +26,6 @@ function getHousePool(houseSlug) {
   return rawData.quotes.filter((q) => memberSlugs.has(q.character));
 }
 
-// Returns all quotes whose text or character name matches the search term.
 function getSearchPool(term) {
   const lower = term.toLowerCase().trim();
   if (!lower) return rawData.quotes;
@@ -39,8 +38,12 @@ function getSearchPool(term) {
   });
 }
 
+function applySeasonFilter(pool, season) {
+  if (!season) return pool;
+  return pool.filter((q) => q.season === season);
+}
+
 // Picks a random quote from pool, preferring unseen ones.
-// Falls back to the full pool once all quotes have been shown.
 function pickFrom(pool, exclude) {
   if (!pool.length) return null;
   const unseen = exclude.size ? pool.filter((q) => !exclude.has(q.sentence)) : pool;
@@ -64,31 +67,54 @@ export function getCharacters() {
   }));
 }
 
+// Returns the number of distinct seasons that have at least one quote.
+export function getAvailableSeasons() {
+  const seasons = new Set(
+    rawData.quotes.map((q) => q.season).filter(Boolean)
+  );
+  return [...seasons].sort((a, b) => a - b);
+}
+
+// --- Shareable URL helpers ---
+
+export function getQuoteByIndex(index) {
+  const q = rawData.quotes[index];
+  return q ? buildQuote(q) : null;
+}
+
+export function getQuoteIndex(sentence) {
+  return rawData.quotes.findIndex((q) => q.sentence === sentence);
+}
+
 // --- Quote fetchers ---
 
-export function getRandomQuote(exclude = new Set()) {
-  return pickFrom(rawData.quotes, exclude);
+export function getRandomQuote(season, exclude = new Set()) {
+  return pickFrom(applySeasonFilter(rawData.quotes, season), exclude);
 }
 
-export function getRandomQuoteByChar(charSlug, exclude = new Set()) {
-  return pickFrom(rawData.quotes.filter((q) => q.character === charSlug), exclude);
+export function getRandomQuoteByChar(charSlug, season, exclude = new Set()) {
+  const pool = applySeasonFilter(
+    rawData.quotes.filter((q) => q.character === charSlug),
+    season
+  );
+  return pickFrom(pool, exclude);
 }
 
-export function getRandomQuoteByHouse(houseSlug, exclude = new Set()) {
-  return pickFrom(getHousePool(houseSlug), exclude);
+export function getRandomQuoteByHouse(houseSlug, season, exclude = new Set()) {
+  return pickFrom(applySeasonFilter(getHousePool(houseSlug), season), exclude);
 }
 
-export function searchQuotes(term, exclude = new Set()) {
-  return pickFrom(getSearchPool(term), exclude);
+export function searchQuotes(term, season, exclude = new Set()) {
+  return pickFrom(applySeasonFilter(getSearchPool(term), season), exclude);
 }
 
 // --- Pool size ---
 
-// Returns the total number of quotes available for the active filter.
-// Used to determine whether the Next button should be enabled.
-export function getAvailableCount(houseSlug, charSlug, term) {
-  if (term) return getSearchPool(term).length;
-  if (charSlug) return rawData.quotes.filter((q) => q.character === charSlug).length;
-  if (houseSlug) return getHousePool(houseSlug).length;
-  return rawData.quotes.length;
+export function getAvailableCount(houseSlug, charSlug, term, season) {
+  let pool;
+  if (term)      pool = getSearchPool(term);
+  else if (charSlug) pool = rawData.quotes.filter((q) => q.character === charSlug);
+  else if (houseSlug) pool = getHousePool(houseSlug);
+  else           pool = rawData.quotes;
+  return applySeasonFilter(pool, season).length;
 }
