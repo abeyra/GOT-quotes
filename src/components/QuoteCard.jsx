@@ -11,12 +11,14 @@ export default function QuoteCard({
   canGoNext,
   twitterUrl,
   copyLabel,
+  linkCopyLabel,
   onGetNewQuote,
   onPrev,
   onNext,
   onToggleFavorite,
   onToggleShare,
   onCopyToClipboard,
+  onCopyLink,
 }) {
   const houseName = quote?.character?.house?.name ?? '';
 
@@ -26,15 +28,18 @@ export default function QuoteCard({
         <span className="got__house-name">{houseName}</span>
       </div>
 
-      <p
-        className="got__quote"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        {quote?.sentence ?? ''}
-      </p>
-
-      <p className="got__character">{quote?.character?.name ?? ''}</p>
+      {!quote ? (
+        <p className="got__no-results" aria-live="polite">
+          No quotes match this filter combination.
+        </p>
+      ) : (
+        <>
+          <p className="got__quote" aria-live="polite" aria-atomic="true">
+            {quote.sentence}
+          </p>
+          <p className="got__character">{quote.character.name}</p>
+        </>
+      )}
 
       {availableCount > 0 && (
         <p className="got__counter" aria-label={`Quote ${Math.min(historyIndex + 1, availableCount)} of ${availableCount}`}>
@@ -56,7 +61,9 @@ export default function QuoteCard({
         shareOpen={shareOpen}
         twitterUrl={twitterUrl}
         copyLabel={copyLabel}
+        linkCopyLabel={linkCopyLabel}
         onCopy={onCopyToClipboard}
+        onCopyLink={onCopyLink}
       />
 
       <button className="got__button" onClick={onGetNewQuote}>

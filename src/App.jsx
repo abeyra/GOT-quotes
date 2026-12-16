@@ -12,6 +12,9 @@ import {
   getRandomQuoteByHouse,
   searchQuotes,
   getAvailableCount,
+  getAvailableSeasons,
+  getQuoteByIndex,
+  getQuoteIndex,
 } from './localData.js';
 
 import Header from './components/Header.jsx';
@@ -38,17 +41,21 @@ export default function App() {
   const [houseSlug, setHouseSlug] = useState(null);
   const [charSlug, setCharSlug] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [season, setSeason] = useState(null);
   const [isFading, setIsFading] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [houses, setHouses] = useState([]);
   const [characters, setCharacters] = useState([]);
+  const [availableSeasons, setAvailableSeasons] = useState([]);
   const [copyLabel, setCopyLabel] = useState('Copy to Clipboard');
+  const [linkCopyLabel, setLinkCopyLabel] = useState('Copy Link');
 
   // --- Refs ---
   const historyRef = useRef([]);
   const isLoadingRef = useRef(false);
-  const initializedRef = useRef(false); // prevents filter effect from running on mount
+  const initializedRef = useRef(false);
+  const skipNextFilterRef = useRef(false); // suppresses filter effect when a shared URL is loaded
 
   // --- Derived values ---
   const isFavorite = currentQuote
@@ -56,29 +63,46 @@ export default function App() {
     : false;
   const twitterUrl = currentQuote ? buildTwitterUrl(currentQuote) : '#';
   const availableCount = useMemo(
-    () => getAvailableCount(houseSlug, charSlug, searchTerm),
-    [houseSlug, charSlug, searchTerm]
+    () => getAvailableCount(houseSlug, charSlug, searchTerm, season),
+    [houseSlug, charSlug, searchTerm, season]
   );
-  // Can go next if there's forward history, or if the pool has more than one quote
   const canGoNext = historyIndex < historyRef.current.length - 1 || availableCount > 1;
 
   // --- Effects ---
 
-  // Mount: load dropdowns + first quote
+  // Mount: load dropdowns, check for shared quote in URL, then load first quote
   useEffect(() => {
     setHouses(getHouses());
     setCharacters(getCharacters());
-    fetchQuote(null, null, '');
-    initializedRef.current = true;
-  }, []); // fetchQuote is a plain function in component scope; no stale closure risk
+    setAvailableSeasons(getAvailableSeasons());
 
-  // Filter/search change: reset history and fetch a new quote
+    const params = new URLSearchParams(window.location.search);
+    const qParam = params.get('q');
+    if (qParam !== null) {
+      const idx = parseInt(qParam, 10);
+      const shared = !Number.isNaN(idx) ? getQuoteByIndex(idx) : null;
+      if (shared) {
+        historyRef.current = [shared];
+        setHistoryIndex(0);
+        setCurrentQuote(shared);
+        skipNextFilterRef.current = true; // prevent the initial filter effect from overwriting this
+        initializedRef.current = true;
+        return;
+      }
+    }
+
+    fetchQuote(null, null, '', null);
+    initializedRef.current = true;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Filter/search/season change: reset history and fetch a new quote
   useEffect(() => {
     if (!initializedRef.current) return;
+    if (skipNextFilterRef.current) { skipNextFilterRef.current = false; return; }
     historyRef.current = [];
     setHistoryIndex(-1);
-    fetchQuote(houseSlug, charSlug, searchTerm);
-  }, [houseSlug, charSlug, searchTerm]); // fetchQuote reads only its own params; no stale closure risk
+    fetchQuote(houseSlug, charSlug, searchTerm, season);
+  }, [houseSlug, charSlug, searchTerm, season]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Persist favorites to localStorage
   useEffect(() => {
@@ -90,40 +114,51 @@ export default function App() {
     applyHouseTheme(currentQuote?.character?.house?.slug ?? null);
   }, [currentQuote]);
 
-  // --- Private helpers (plain functions — no stale closure risk, no useCallback needed) ---
+  // Update URL with the current quote's index so the page is shareable
+  useEffect(() => {
+    if (!currentQuote) return;
+    const idx = getQuoteIndex(currentQuote.sentence);
+    if (idx === -1) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('q', idx);
+    window.history.replaceState(null, '', url);
+  }, [currentQuote]);
 
-  // Fetches a new quote for the active filter, skipping already-seen sentences where possible.
-  function fetchQuote(house, char, term, exclude = new Set()) {
+  // --- Private helpers ---
+
+  function fetchQuote(house, char, term, s, exclude = new Set()) {
     if (isLoadingRef.current) return;
     isLoadingRef.current = true;
     setIsLoading(true);
     setIsFading(true);
 
+    let quote = null;
     try {
-      let quote;
-      if (term)  quote = searchQuotes(term, exclude);
-      else if (house) quote = getRandomQuoteByHouse(house, exclude);
-      else if (char)  quote = getRandomQuoteByChar(char, exclude);
-      else            quote = getRandomQuote(exclude);
-
-      if (!quote) throw new Error('No quotes found for the active filter.');
-
-      setTimeout(() => {
-        historyRef.current.push(quote);
-        setHistoryIndex(historyRef.current.length - 1);
-        setCurrentQuote(quote);
-        setIsFading(false);
-      }, 300);
+      if (term)       quote = searchQuotes(term, s, exclude);
+      else if (house) quote = getRandomQuoteByHouse(house, s, exclude);
+      else if (char)  quote = getRandomQuoteByChar(char, s, exclude);
+      else            quote = getRandomQuote(s, exclude);
     } catch (err) {
       console.error('Error fetching quote:', err);
-      setIsFading(false);
     } finally {
       isLoadingRef.current = false;
       setIsLoading(false);
     }
+
+    setTimeout(() => {
+      if (quote) {
+        historyRef.current.push(quote);
+        setHistoryIndex(historyRef.current.length - 1);
+        setCurrentQuote(quote);
+      } else {
+        historyRef.current = [];
+        setHistoryIndex(-1);
+        setCurrentQuote(null);
+      }
+      setIsFading(false);
+    }, 300);
   }
 
-  // Transitions to a quote already in history with a fade animation.
   function showWithFade(quote, index) {
     setIsFading(true);
     setTimeout(() => {
@@ -133,7 +168,6 @@ export default function App() {
     }, 300);
   }
 
-  // Returns a Set of all sentences already shown in history, used to avoid repeats.
   function getSeenSentences() {
     return new Set(historyRef.current.map((q) => q.sentence));
   }
@@ -141,8 +175,8 @@ export default function App() {
   // --- Callbacks ---
 
   const handleGetNewQuote = useCallback(() => {
-    fetchQuote(houseSlug, charSlug, searchTerm, getSeenSentences());
-  }, [houseSlug, charSlug, searchTerm]); // fetchQuote reads only its own params; no stale closure risk
+    fetchQuote(houseSlug, charSlug, searchTerm, season, getSeenSentences());
+  }, [houseSlug, charSlug, searchTerm, season]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const navigatePrev = useCallback(() => {
     const newIndex = historyIndex - 1;
@@ -154,9 +188,9 @@ export default function App() {
     if (newIndex < historyRef.current.length) {
       showWithFade(historyRef.current[newIndex], newIndex);
     } else {
-      fetchQuote(houseSlug, charSlug, searchTerm, getSeenSentences());
+      fetchQuote(houseSlug, charSlug, searchTerm, season, getSeenSentences());
     }
-  }, [historyIndex, houseSlug, charSlug, searchTerm]); // fetchQuote reads only its own params; no stale closure risk
+  }, [historyIndex, houseSlug, charSlug, searchTerm, season]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onHouseChange = useCallback((slug) => {
     setHouseSlug(slug);
@@ -176,10 +210,15 @@ export default function App() {
     setCharSlug(null);
   }, []);
 
+  const onSeasonChange = useCallback((s) => {
+    setSeason(s);
+  }, []);
+
   const clearFilter = useCallback(() => {
     setHouseSlug(null);
     setCharSlug(null);
     setSearchTerm('');
+    setSeason(null);
   }, []);
 
   const toggleFavorite = useCallback(() => {
@@ -194,7 +233,7 @@ export default function App() {
 
   const toggleShare = useCallback(() => setShareOpen((prev) => !prev), []);
 
-  // Keyboard navigation — placed after callbacks to avoid temporal dead zone errors
+  // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e) => {
       const tag = e.target.tagName;
@@ -213,7 +252,6 @@ export default function App() {
 
   const copyToClipboard = useCallback(() => {
     if (!currentQuote) return;
-    // House names in data already include "House" prefix (e.g. "House Stark of Winterfell")
     const housePart = currentQuote.character.house
       ? `, ${currentQuote.character.house.name}`
       : '';
@@ -223,6 +261,13 @@ export default function App() {
       setTimeout(() => setCopyLabel('Copy to Clipboard'), 2000);
     });
   }, [currentQuote]);
+
+  const copyLink = useCallback(() => {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      setLinkCopyLabel('Copied!');
+      setTimeout(() => setLinkCopyLabel('Copy Link'), 2000);
+    });
+  }, []);
 
   const removeFavorite = useCallback((key) => {
     setFavorites((prev) => prev.filter((f) => getFavoriteKey(f) !== key));
@@ -248,9 +293,12 @@ export default function App() {
           houseSlug={houseSlug}
           charSlug={charSlug}
           searchTerm={searchTerm}
+          season={season}
+          availableSeasons={availableSeasons}
           onHouseChange={onHouseChange}
           onCharChange={onCharChange}
           onSearch={handleSearch}
+          onSeasonChange={onSeasonChange}
           onClearFilter={clearFilter}
         />
         <QuoteCard
@@ -263,12 +311,14 @@ export default function App() {
           canGoNext={canGoNext}
           twitterUrl={twitterUrl}
           copyLabel={copyLabel}
+          linkCopyLabel={linkCopyLabel}
           onGetNewQuote={handleGetNewQuote}
           onPrev={navigatePrev}
           onNext={navigateNext}
           onToggleFavorite={toggleFavorite}
           onToggleShare={toggleShare}
           onCopyToClipboard={copyToClipboard}
+          onCopyLink={copyLink}
         />
         <SoundPlayer />
       </Hero>
