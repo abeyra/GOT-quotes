@@ -230,7 +230,7 @@ export default function App() {
     <>
       <Header onOpenModal={openModal} />
 
-      <Hero isLoading={isLoading}>
+      <Hero isLoading={isLoading} houseSlug={currentQuote?.character?.house?.slug ?? null}>
         <Filters
           houses={houses}
           characters={characters}
