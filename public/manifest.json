@@ -1,0 +1,17 @@
+{
+  "name": "GOT Quotes",
+  "short_name": "GOT Quotes",
+  "description": "Random Game of Thrones quote generator — filter by house or character",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#061922",
+  "theme_color": "#253854",
+  "icons": [
+    {
+      "src": "/got-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

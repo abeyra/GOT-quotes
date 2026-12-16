@@ -7,6 +7,7 @@ export default function QuoteCard({
   isFavorite,
   shareOpen,
   historyIndex,
+  availableCount,
   canGoNext,
   twitterUrl,
   copyLabel,
@@ -25,9 +26,21 @@ export default function QuoteCard({
         <span className="got__house-name">{houseName}</span>
       </div>
 
-      <p className="got__quote">{quote?.sentence ?? ''}</p>
+      <p
+        className="got__quote"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {quote?.sentence ?? ''}
+      </p>
 
       <p className="got__character">{quote?.character?.name ?? ''}</p>
+
+      {availableCount > 0 && (
+        <p className="got__counter" aria-label={`Quote ${historyIndex + 1} of ${availableCount}`}>
+          {historyIndex + 1} / {availableCount}
+        </p>
+      )}
 
       <Actions
         historyIndex={historyIndex}

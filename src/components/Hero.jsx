@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+
 const EMBERS = Array.from({ length: 18 }, (_, i) => ({
   id: i,
   x: `${5 + ((i * 5.5) % 90)}%`,
@@ -109,13 +111,32 @@ function EmberEffect() {
   );
 }
 
-export default function Hero({ isLoading, houseSlug, children }) {
-  const showSnow = !houseSlug || houseSlug === 'stark' || houseSlug === 'mormont';
+export default function Hero({ isLoading, houseSlug, onPrev, onNext, children }) {
+  const showSnow   = !houseSlug || houseSlug === 'stark' || houseSlug === 'mormont';
   const showEmbers = houseSlug === 'targaryen';
 
+  const touchStartX = useRef(null);
+
+  function handleTouchStart(e) {
+    touchStartX.current = e.touches[0].clientX;
+  }
+
+  function handleTouchEnd(e) {
+    if (touchStartX.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(dx) < 50) return;
+    if (dx > 0) onPrev?.();
+    else onNext?.();
+  }
+
   return (
-    <div className="hero">
-      {showSnow && <SnowEffect />}
+    <div
+      className="hero"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      {showSnow   && <SnowEffect />}
       {showEmbers && <EmberEffect />}
 
       <div

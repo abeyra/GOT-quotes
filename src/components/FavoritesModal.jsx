@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getFavoriteKey } from '../constants.js';
 
 const SORT_OPTIONS = [
-  { value: 'added', label: 'Date Added' },
+  { value: 'added',     label: 'Date Added' },
   { value: 'character', label: 'Character' },
-  { value: 'house', label: 'House' },
+  { value: 'house',     label: 'House' },
 ];
 
 function sortedFavorites(favorites, sortBy) {
@@ -18,7 +18,6 @@ function sortedFavorites(favorites, sortBy) {
       return ha.localeCompare(hb);
     });
   } else {
-    // 'added': sort by savedAt ascending (oldest first = order added); reverse for newest first
     copy.sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0));
   }
   return copy;
@@ -26,15 +25,41 @@ function sortedFavorites(favorites, sortBy) {
 
 export default function FavoritesModal({ isOpen, favorites, onClose, onRemove }) {
   const [sortBy, setSortBy] = useState('added');
+  const panelRef = useRef(null);
 
+  // Close on Escape
   useEffect(() => {
     if (!isOpen) return;
-    const handler = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
+    const handler = (e) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
   }, [isOpen, onClose]);
+
+  // Focus trap
+  useEffect(() => {
+    if (!isOpen) return;
+    const panel = panelRef.current;
+    if (!panel) return;
+
+    const focusable = panel.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    const first = focusable[0];
+    const last  = focusable[focusable.length - 1];
+    first?.focus();
+
+    function trapTab(e) {
+      if (e.key !== 'Tab') return;
+      if (e.shiftKey) {
+        if (document.activeElement === first) { e.preventDefault(); last?.focus(); }
+      } else {
+        if (document.activeElement === last)  { e.preventDefault(); first?.focus(); }
+      }
+    }
+
+    panel.addEventListener('keydown', trapTab);
+    return () => panel.removeEventListener('keydown', trapTab);
+  }, [isOpen]);
 
   const displayed = sortedFavorites(favorites, sortBy);
 
@@ -47,7 +72,7 @@ export default function FavoritesModal({ isOpen, favorites, onClose, onRemove })
       aria-label="Favorite Quotes"
     >
       <div className="got__modal__backdrop" onClick={onClose} />
-      <div className="got__modal__panel">
+      <div className="got__modal__panel" ref={panelRef}>
         <div className="got__modal__header">
           <h2 className="got__modal__title">Favorite Quotes</h2>
           <button className="got__modal__close" aria-label="Close favorites" onClick={onClose}>
