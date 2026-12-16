@@ -7,6 +7,7 @@ export default function QuoteCard({
   isFavorite,
   shareOpen,
   historyIndex,
+  availableCount,
   canGoNext,
   twitterUrl,
   copyLabel,
@@ -17,9 +18,7 @@ export default function QuoteCard({
   onToggleShare,
   onCopyToClipboard,
 }) {
-  const houseName = quote?.character?.house?.name
-    ? quote.character.house.name
-    : '';
+  const houseName = quote?.character?.house?.name ?? '';
 
   return (
     <div className={`got__container${isFading ? ' got__container--fading' : ''}`}>
@@ -27,8 +26,21 @@ export default function QuoteCard({
         <span className="got__house-name">{houseName}</span>
       </div>
 
-      <h1 className="got__character">{quote?.character?.name ?? ''}</h1>
-      <p className="got__quote">{quote?.sentence ?? ''}</p>
+      <p
+        className="got__quote"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {quote?.sentence ?? ''}
+      </p>
+
+      <p className="got__character">{quote?.character?.name ?? ''}</p>
+
+      {availableCount > 0 && (
+        <p className="got__counter" aria-label={`Quote ${Math.min(historyIndex + 1, availableCount)} of ${availableCount}`}>
+          {Math.min(historyIndex + 1, availableCount)} / {availableCount}
+        </p>
+      )}
 
       <Actions
         historyIndex={historyIndex}
@@ -48,7 +60,7 @@ export default function QuoteCard({
       />
 
       <button className="got__button" onClick={onGetNewQuote}>
-        Get New Quote
+        Another Quote
       </button>
     </div>
   );

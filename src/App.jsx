@@ -176,6 +176,12 @@ export default function App() {
     setCharSlug(null);
   }, []);
 
+  const clearFilter = useCallback(() => {
+    setHouseSlug(null);
+    setCharSlug(null);
+    setSearchTerm('');
+  }, []);
+
   const toggleFavorite = useCallback(() => {
     if (!currentQuote) return;
     const key = getFavoriteKey(currentQuote);
@@ -230,7 +236,12 @@ export default function App() {
     <>
       <Header onOpenModal={openModal} />
 
-      <Hero isLoading={isLoading}>
+      <Hero
+        isLoading={isLoading}
+        houseSlug={currentQuote?.character?.house?.slug ?? null}
+        onPrev={navigatePrev}
+        onNext={navigateNext}
+      >
         <Filters
           houses={houses}
           characters={characters}
@@ -240,6 +251,7 @@ export default function App() {
           onHouseChange={onHouseChange}
           onCharChange={onCharChange}
           onSearch={handleSearch}
+          onClearFilter={clearFilter}
         />
         <QuoteCard
           quote={currentQuote}
@@ -247,6 +259,7 @@ export default function App() {
           isFavorite={isFavorite}
           shareOpen={shareOpen}
           historyIndex={historyIndex}
+          availableCount={availableCount}
           canGoNext={canGoNext}
           twitterUrl={twitterUrl}
           copyLabel={copyLabel}

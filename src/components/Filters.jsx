@@ -9,10 +9,10 @@ export default function Filters({
   onHouseChange,
   onCharChange,
   onSearch,
+  onClearFilter,
 }) {
   const [inputValue, setInputValue] = useState(searchTerm);
 
-  // Sync input when parent resets searchTerm (e.g. when user picks a filter)
   useEffect(() => {
     setInputValue(searchTerm);
   }, [searchTerm]);
@@ -29,6 +29,12 @@ export default function Filters({
     setInputValue('');
     onSearch('');
   }
+
+  // Derive chip label from active filter
+  let chipLabel = null;
+  if (houseSlug) chipLabel = houses.find((h) => h.slug === houseSlug)?.name ?? houseSlug;
+  else if (charSlug) chipLabel = characters.find((c) => c.slug === charSlug)?.name ?? charSlug;
+  else if (searchTerm) chipLabel = `"${searchTerm}"`;
 
   return (
     <div className="got__filters">
@@ -89,6 +95,19 @@ export default function Filters({
           Search
         </button>
       </div>
+
+      {chipLabel && (
+        <div className="got__filter-chip" role="status">
+          <span className="got__filter-chip__label">Filtering: {chipLabel}</span>
+          <button
+            className="got__filter-chip__clear"
+            onClick={onClearFilter}
+            aria-label="Clear active filter"
+          >
+            ×
+          </button>
+        </div>
+      )}
     </div>
   );
 }
