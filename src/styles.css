@@ -198,6 +198,15 @@ header {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.08);
 }
 
+.got__no-results {
+  color: rgba(255, 255, 255, 0.55);
+  font-family: "Tangerine", cursive;
+  font-size: 1.3rem;
+  text-align: center;
+  padding: 2rem 1.5rem 1rem;
+  margin: 0;
+}
+
 .got__container--fading {
   opacity: 0;
 }

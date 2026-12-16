@@ -21,6 +21,9 @@ export default function Filters({
     setInputValue(searchTerm);
   }, [searchTerm]);
 
+  // Cancel any pending debounce on unmount to prevent stale callbacks
+  useEffect(() => () => clearTimeout(debounceRef.current), []);
+
   const charsWithQuotes = characters
     .filter((c) => c.quotes && c.quotes.length > 0)
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -62,7 +65,7 @@ export default function Filters({
           className="got__select got__select--house"
           id="house-select"
           value={houseSlug || ''}
-          onChange={(e) => onHouseChange(e.target.value || null)}
+          onChange={(e) => { clearTimeout(debounceRef.current); onHouseChange(e.target.value || null); }}
         >
           <option value="">All Houses</option>
           {houses.map((house) => (
@@ -76,7 +79,7 @@ export default function Filters({
           className="got__select got__select--char"
           id="char-select"
           value={charSlug || ''}
-          onChange={(e) => onCharChange(e.target.value || null)}
+          onChange={(e) => { clearTimeout(debounceRef.current); onCharChange(e.target.value || null); }}
         >
           <option value="">All Characters</option>
           {charsWithQuotes.map((char) => (
@@ -135,7 +138,7 @@ export default function Filters({
           <span className="got__filter-chip__label">Filtering: {chipLabel}</span>
           <button
             className="got__filter-chip__clear"
-            onClick={onClearFilter}
+            onClick={() => { clearTimeout(debounceRef.current); setInputValue(''); onClearFilter(); }}
             aria-label="Clear active filter"
           >
             ×

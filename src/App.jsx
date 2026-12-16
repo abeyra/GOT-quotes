@@ -55,6 +55,7 @@ export default function App() {
   const historyRef = useRef([]);
   const isLoadingRef = useRef(false);
   const initializedRef = useRef(false);
+  const skipNextFilterRef = useRef(false); // suppresses filter effect when a shared URL is loaded
 
   // --- Derived values ---
   const isFavorite = currentQuote
@@ -84,6 +85,7 @@ export default function App() {
         historyRef.current = [shared];
         setHistoryIndex(0);
         setCurrentQuote(shared);
+        skipNextFilterRef.current = true; // prevent the initial filter effect from overwriting this
         initializedRef.current = true;
         return;
       }
@@ -96,6 +98,7 @@ export default function App() {
   // Filter/search/season change: reset history and fetch a new quote
   useEffect(() => {
     if (!initializedRef.current) return;
+    if (skipNextFilterRef.current) { skipNextFilterRef.current = false; return; }
     historyRef.current = [];
     setHistoryIndex(-1);
     fetchQuote(houseSlug, charSlug, searchTerm, season);
@@ -129,28 +132,31 @@ export default function App() {
     setIsLoading(true);
     setIsFading(true);
 
+    let quote = null;
     try {
-      let quote;
       if (term)       quote = searchQuotes(term, s, exclude);
       else if (house) quote = getRandomQuoteByHouse(house, s, exclude);
       else if (char)  quote = getRandomQuoteByChar(char, s, exclude);
       else            quote = getRandomQuote(s, exclude);
-
-      if (!quote) throw new Error('No quotes found for the active filter.');
-
-      setTimeout(() => {
-        historyRef.current.push(quote);
-        setHistoryIndex(historyRef.current.length - 1);
-        setCurrentQuote(quote);
-        setIsFading(false);
-      }, 300);
     } catch (err) {
       console.error('Error fetching quote:', err);
-      setIsFading(false);
     } finally {
       isLoadingRef.current = false;
       setIsLoading(false);
     }
+
+    setTimeout(() => {
+      if (quote) {
+        historyRef.current.push(quote);
+        setHistoryIndex(historyRef.current.length - 1);
+        setCurrentQuote(quote);
+      } else {
+        historyRef.current = [];
+        setHistoryIndex(-1);
+        setCurrentQuote(null);
+      }
+      setIsFading(false);
+    }, 300);
   }
 
   function showWithFade(quote, index) {

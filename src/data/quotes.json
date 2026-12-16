@@ -82,7 +82,7 @@
     { "character": "baelish",    "sentence": "There's no justice in the world. Not unless we make it.", "season": 3 },
     { "character": "bran",       "sentence": "Can a man still be brave if he's afraid? That is the only time a man can be brave.", "season": 1 },
     { "character": "bran",       "sentence": "The past is already written. The ink is dry.", "season": 6 },
-    { "character": "bran",       "sentence": "We don't have time for all this. The Night King has your dragon. He's one of them now. The Wall has fallen. The dead march south.", "season": 7 },
+    { "character": "bran",       "sentence": "We don't have time for all this. The Night King has your dragon. He's one of them now. The Wall has fallen. The dead march south.", "season": 8 },
     { "character": "brienne",    "sentence": "All I ever wanted was to fight for a lord I believed in. But the good lords are dead and the rest are monsters." },
     { "character": "brienne",    "sentence": "All my life men like you have sneered at me, and all my life I've been knocking men like you into the dust." },
     { "character": "brienne",    "sentence": "I will shield your back and keep your counsel, and give my life for yours if need be.", "season": 2 },
@@ -129,7 +129,7 @@
     { "character": "joffrey",    "sentence": "Everyone is mine to torment.", "season": 2 },
     { "character": "joffrey",    "sentence": "Say what you will about the Targaryens, they were conquerors." },
     { "character": "jon",        "sentence": "Everything before the word \"but\" is horseshit." },
-    { "character": "jon",        "sentence": "If I fall, don't bring me back.", "season": 7 },
+    { "character": "jon",        "sentence": "If I fall, don't bring me back.", "season": 6 },
     { "character": "jon",        "sentence": "I swore a vow to the Night's Watch. If I don't take my own word seriously, what sort of \"Lord of Winterfell\" would I be?" },
     { "character": "jon",        "sentence": "Love is the death of duty.", "season": 8 },
     { "character": "jon",        "sentence": "There is only one war that matters. The Great War. And it is here.", "season": 7 },
@@ -167,7 +167,7 @@
     { "character": "sandor",     "sentence": "Thoros isn't here anymore, so I hope you're not about to give a sermon. Because if you are, the Lord of Light's gonna wonder why he brought you back 19 times just to watch you die when I chuck you over this fucking wall." },
     { "character": "sandor",     "sentence": "You're shit at dying you know that?." },
     { "character": "sandor",     "sentence": "Your lips are moving and you're complaining about something. That's whinging. This one's been killed six times. (points to Beric) You don't hear him bitching about it." },
-    { "character": "sansa",      "sentence": "I am a Stark of Winterfell, this is my home. And you can't frighten me.", "season": 8 },
+    { "character": "sansa",      "sentence": "I am a Stark of Winterfell, this is my home. And you can't frighten me.", "season": 5 },
     { "character": "sansa",      "sentence": "I hate the king more than any of them.", "season": 2 },
     { "character": "sansa",      "sentence": "Only a fool would trust Littlefinger.", "season": 7 },
     { "character": "sansa",      "sentence": "No need to seize the last word, Lord Baelish. I'll assume it was something clever.", "season": 7 },
@@ -205,7 +205,7 @@
     { "character": "tywin",      "sentence": "A lion does not concern himself with the opinion of sheep.", "season": 1 },
     { "character": "tywin",      "sentence": "Any man who must say 'I am the King' is no true King.", "season": 2 },
     { "character": "tywin",      "sentence": "Every day that he remains a prisoner, the less our name commands respect." },
-    { "character": "tywin",      "sentence": "He's a Lannister! Maybe the lowest of the Lannisters, but he's one of us. And everyday that he remains a prisoner, the less our name commands respect." },
+    { "character": "tywin",      "sentence": "He's a Lannister! Maybe the lowest of the Lannisters, but he's one of us. And everyday that he remains a prisoner, the less our name commands respect.", "season": 3 },
     { "character": "tywin",      "sentence": "I need you to become the man you were always meant to be. Not next year, not tomorrow, now." },
     { "character": "tywin",      "sentence": "If another house can seize one of our own and hold him captive with impunity, we are no longer a house to be feared." },
     { "character": "tywin",      "sentence": "You are being counseled at this very moment." },
@@ -220,7 +220,7 @@
     { "character": "aemon",      "sentence": "Kill the boy, Jon Snow. Winter is almost upon us. Kill the boy and let the man be born.", "season": 5 },
     { "character": "margaery",   "sentence": "I don't want to be a queen. I want to be the queen.", "season": 2 },
     { "character": "olenna",     "sentence": "Tell Cersei. I want her to know it was me.", "season": 7 },
-    { "character": "doran",      "sentence": "We do not mutilate little girls for vengeance. Not here. Not while I rule.", "season": 6 },
+    { "character": "doran",      "sentence": "We do not mutilate little girls for vengeance. Not here. Not while I rule.", "season": 5 },
     { "character": "missandei",  "sentence": "Dracarys.", "season": 8 },
     { "character": "daenerys",   "sentence": "Shall we begin?", "season": 7 },
     { "character": "daenerys",   "sentence": "Let it be fear.", "season": 8 },
@@ -234,6 +234,6 @@
     { "character": "jorah",      "sentence": "I've seen a great many things in my time, Khaleesi, and known a great many men who were brave. None of them I admire the way I admire you.", "season": 3 },
     { "character": "robb",       "sentence": "Tell Lord Tywin, winter is coming for him. Twenty thousand northerners marching south to find out if he really does shit gold.", "season": 1 },
     { "character": "catelyn",    "sentence": "Show them how it feels to lose what they love.", "season": 3 },
-    { "character": "sansa",      "sentence": "I'm a slow learner, it's true. But I learn.", "season": 6 }
+    { "character": "sansa",      "sentence": "I'm a slow learner, it's true. But I learn.", "season": 7 }
   ]
 }
