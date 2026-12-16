@@ -116,16 +116,21 @@ export default function Hero({ isLoading, houseSlug, onPrev, onNext, children })
   const showEmbers = houseSlug === 'targaryen';
 
   const touchStartX = useRef(null);
+  const touchStartY = useRef(null);
 
   function handleTouchStart(e) {
     touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
   }
 
   function handleTouchEnd(e) {
     if (touchStartX.current === null) return;
     const dx = e.changedTouches[0].clientX - touchStartX.current;
+    const dy = e.changedTouches[0].clientY - touchStartY.current;
     touchStartX.current = null;
-    if (Math.abs(dx) < 50) return;
+    touchStartY.current = null;
+    // Require horizontal motion to dominate and exceed threshold
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
     if (dx > 0) onPrev?.();
     else onNext?.();
   }

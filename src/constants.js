@@ -1,7 +1,7 @@
 export const HOUSE_THEMES = {
   stark:     { bg: 'radial-gradient(50% 176%, #4a5568 80%, #2d3748 100%)', accent: '#ecf0f1', badge: '#7b8994' },
   lannister: { bg: 'radial-gradient(50% 176%, #7a6020 80%, #4a3810 100%)', accent: '#c0a060', badge: '#8b0000' },
-  targaryen: { bg: 'radial-gradient(50% 176%, #3a0000 80%, #1a0000 100%)', accent: '#cc3333', badge: '#8b0000' },
+  targaryen: { bg: 'radial-gradient(50% 176%, #3a0000 80%, #1a0000 100%)', accent: '#ff9090', badge: '#8b0000' },
   baratheon: { bg: 'radial-gradient(50% 176%, #3a3010 80%, #1a1a1a 100%)', accent: '#d4af37', badge: '#d4af37' },
   tyrell:    { bg: 'radial-gradient(50% 176%, #1a3a0a 80%, #0a1a04 100%)', accent: '#8bc34a', badge: '#2d5a1b' },
   martell:   { bg: 'radial-gradient(50% 176%, #5a2a00 80%, #3a1a00 100%)', accent: '#ff8c00', badge: '#c45e1a' },

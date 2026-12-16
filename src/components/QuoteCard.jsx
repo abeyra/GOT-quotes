@@ -37,8 +37,8 @@ export default function QuoteCard({
       <p className="got__character">{quote?.character?.name ?? ''}</p>
 
       {availableCount > 0 && (
-        <p className="got__counter" aria-label={`Quote ${historyIndex + 1} of ${availableCount}`}>
-          {historyIndex + 1} / {availableCount}
+        <p className="got__counter" aria-label={`Quote ${Math.min(historyIndex + 1, availableCount)} of ${availableCount}`}>
+          {Math.min(historyIndex + 1, availableCount)} / {availableCount}
         </p>
       )}
 

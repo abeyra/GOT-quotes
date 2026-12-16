@@ -7,6 +7,8 @@ const SORT_OPTIONS = [
   { value: 'house',     label: 'House' },
 ];
 
+const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
 function sortedFavorites(favorites, sortBy) {
   const copy = [...favorites];
   if (sortBy === 'character') {
@@ -35,30 +37,45 @@ export default function FavoritesModal({ isOpen, favorites, onClose, onRemove })
     return () => document.removeEventListener('keydown', handler);
   }, [isOpen, onClose]);
 
-  // Focus trap
+  // Focus trap + restore
   useEffect(() => {
     if (!isOpen) return;
     const panel = panelRef.current;
     if (!panel) return;
 
-    const focusable = panel.querySelectorAll(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-    const first = focusable[0];
-    const last  = focusable[focusable.length - 1];
-    first?.focus();
+    // Remember where focus was so we can restore it on close
+    const previouslyFocused = document.activeElement;
+
+    // Focus first focusable element in the panel
+    panel.querySelectorAll(FOCUSABLE)[0]?.focus();
 
     function trapTab(e) {
       if (e.key !== 'Tab') return;
+      // Re-query on every keydown so sorting/removal can't produce stale refs
+      const focusable = Array.from(panel.querySelectorAll(FOCUSABLE));
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last  = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
       if (e.shiftKey) {
-        if (document.activeElement === first) { e.preventDefault(); last?.focus(); }
+        if (active === first || !panel.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
       } else {
-        if (document.activeElement === last)  { e.preventDefault(); first?.focus(); }
+        if (active === last || !panel.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     }
 
     panel.addEventListener('keydown', trapTab);
-    return () => panel.removeEventListener('keydown', trapTab);
+    return () => {
+      panel.removeEventListener('keydown', trapTab);
+      previouslyFocused?.focus(); // restore trigger-button focus on close
+    };
   }, [isOpen]);
 
   const displayed = sortedFavorites(favorites, sortBy);
